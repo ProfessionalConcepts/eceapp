@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>ECE ExamCare Prototype</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#574500",
+                        "primary-fixed-dim": "#a7c8ff",
+                        "inverse-surface": "#2e3132",
+                        "on-secondary-container": "#745c00",
+                        "on-surface": "#191c1d",
+                        "on-background": "#191c1d",
+                        "surface-container-high": "#e7e8e9",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-tertiary-container": "#5ead5c",
+                        "surface": "#f8f9fa",
+                        "secondary-fixed-dim": "#e9c349",
+                        "surface-tint": "#3a5f94",
+                        "error-container": "#ffdad6",
+                        "outline": "#737780",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#88d982",
+                        "on-tertiary-fixed-variant": "#005312",
+                        "on-primary-fixed-variant": "#1f477b",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#003366",
+                        "on-surface-variant": "#43474f",
+                        "tertiary": "#002504",
+                        "surface-bright": "#f8f9fa",
+                        "outline-variant": "#c3c6d1",
+                        "error": "#ba1a1a",
+                        "tertiary-container": "#003d0b",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "secondary": "#735c00",
+                        "primary": "#001e40",
+                        "surface-container-low": "#f3f4f5",
+                        "background": "#f8f9fa",
+                        "on-primary-container": "#799dd6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed": "#002204",
+                        "on-primary-fixed": "#001b3c",
+                        "surface-variant": "#e1e3e4",
+                        "secondary-container": "#fed65b",
+                        "surface-container": "#edeeef",
+                        "on-secondary-fixed": "#241a00",
+                        "surface-dim": "#d9dadb",
+                        "surface-container-highest": "#e1e3e4",
+                        "secondary-fixed": "#ffe088",
+                        "inverse-primary": "#a7c8ff",
+                        "primary-fixed": "#d5e3ff",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#a3f69c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "container-max": "1280px",
+                        "base": "8px",
+                        "margin-mobile": "16px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["JetBrains Mono"],
+                        "body-sm": ["Inter"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "headline-xl": ["Hanken Grotesk"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toggle-checkbox:checked { right: 0; border-color: #003366; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #003366; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+        
+        body {
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e1e3e4;
+            border-radius: 4px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const BottomNav = ({ activeTab }) => (
+            <nav className="md:hidden fixed bottom-0 w-full z-50 bg-surface flex justify-around items-center h-20 px-2 pb-safe border-t border-surface-variant">
+                <Link to="/dashboard" className={`flex flex-col items-center justify-center transition-all active:scale-95 duration-150 px-4 py-1 rounded-full ${activeTab === 'dashboard' ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container-high'}`}>
+                    <span className="material-symbols-outlined mb-1">dashboard</span>
+                    <span className="font-label-sm text-label-sm">Dashboard</span>
+                </Link>
+                <Link to="/reports" className={`flex flex-col items-center justify-center transition-all active:scale-95 duration-150 px-4 py-1 rounded-full ${activeTab === 'reports' ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container-high'}`}>
+                    <span className="material-symbols-outlined mb-1">assignment_late</span>
+                    <span className="font-label-sm text-label-sm">Reports</span>
+                </Link>
+                <Link to="/settings" className={`flex flex-col items-center justify-center transition-all active:scale-95 duration-150 px-4 py-1 rounded-full ${activeTab === 'settings' ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container-high'}`}>
+                    <span className="material-symbols-outlined mb-1">settings</span>
+                    <span className="font-label-sm text-label-sm">Settings</span>
+                </Link>
+            </nav>
+        );
+
+        const Sidebar = ({ activeTab }) => (
+            <nav className="hidden md:flex flex-col fixed inset-y-0 left-0 z-[60] bg-surface h-full w-80 rounded-r-xl shadow-md py-4">
+                <div className="px-gutter mb-8 flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high border border-outline-variant flex-shrink-0">
+                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0ilXN8vXZo6hr1SJ2xHDUyXsOXoo7tsPtbM6G7w-EEHz9AKABJVVjFRW8i5DIWspRtoN7VqMWCVAi8t0IZiSla9j8kAdJeP4kHRF43MbGbtplh8z9Ox_NatEXXKG_kysksY8bNd_EpAz8yxK66e4s_pxtEEYnJwDCkAoJm816G82OR70gC2T24hKb4s1SsiTNBb4R5YFMC3CjK00eqWXF3LiXUZV9S1D9MkW8bb2-7fnvCwpdBapb" className="w-full h-full object-cover" alt="Student"/>
+                    </div>
+                    <div>
+                        <h2 className="font-headline-md text-[18px] text-primary">Academic Portal</h2>
+                        <p className="font-label-md text-label-md text-on-surface-variant mt-1">EEE-311 Section A</p>
+                    </div>
+                </div>
+                <div className="flex flex-col gap-2 flex-grow overflow-y-auto px-2">
+                    <Link to="/settings" className={`flex items-center gap-3 px-4 py-3 transition-transform duration-300 ease-in-out rounded-full mx-2 font-body-md text-body-md ${activeTab === 'settings' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-container-high'}`}>
+                        <span className="material-symbols-outlined">person</span>
+                        <span>My Profile</span>
+                    </Link>
+                    <Link to="/dashboard" className={`flex items-center gap-3 px-4 py-3 transition-transform duration-300 ease-in-out rounded-full mx-2 font-body-md text-body-md ${activeTab === 'dashboard' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-container-high'}`}>
+                        <span className="material-symbols-outlined">dashboard</span>
+                        <span>Dashboard</span>
+                    </Link>
+                    <a href="#" className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-transform duration-300 ease-in-out rounded-full mx-2 font-body-md text-body-md">
+                        <span className="material-symbols-outlined">menu_book</span>
+                        <span>Academic Records</span>
+                    </a>
+                    <Link to="/reports" className={`flex items-center gap-3 px-4 py-3 transition-transform duration-300 ease-in-out rounded-full mx-2 font-body-md text-body-md ${activeTab === 'reports' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-container-high'}`}>
+                        <span className="material-symbols-outlined">report_problem</span>
+                        <span>Mark Disputes</span>
+                    </Link>
+                    <a href="#" className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-transform duration-300 ease-in-out rounded-full mx-2 font-body-md text-body-md mt-auto">
+                        <span className="material-symbols-outlined">help</span>
+                        <span>Help Center</span>
+                    </a>
+                </div>
+            </nav>
+        );
+
+        // --- Screens ---
+
+        const LoginScreen = () => {
+            const navigate = useNavigate();
+            const [showPassword, setShowPassword] = useState(false);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                navigate('/dashboard');
+            };
+
+            return (
+                <div className="flex min-h-full flex-col justify-center px-margin-mobile py-12 lg:px-margin-desktop bg-surface">
+                    <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+                        <img alt="ECE ExamCare Logo" className="mx-auto h-24 w-auto rounded-xl shadow-sm object-cover bg-surface-container-highest border border-surface-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfyopPVjTrgjA6nMdd8kdiqvplpHLI71CnY51gHcufiDQRuQihy4tsfZQ2SKarX7pncZ42EZogTKAp0BhkDgTFSg-_MIXBIoDON5kahIxb1NMXDBROnuh9IfjgyJguBg3sR63jg209ffbm9FSNLz1sRIcIHggI5xp8eMxv_T4trDRha_vbqgoWDJn3ieSWTiNrH4vVJVfMH3YadObuLihev44ZIuuwiiNSaNnBLa7emICcmINtzqcZ"/>
+                        <h2 className="mt-6 text-center font-headline-lg text-headline-lg text-primary tracking-tight md:font-headline-xl md:text-headline-xl">ECE ExamCare</h2>
+                        <p className="mt-2 text-center font-body-sm text-body-sm text-on-surface-variant">Academic platform for Electrical and Communication Engineering</p>
+                    </div>
+                    <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+                        <div className="bg-surface-container-lowest py-8 px-6 shadow-[0_4px_12px_rgba(0,51,102,0.05)] rounded-xl border border-outline-variant/30 sm:px-10 relative overflow-hidden group">
+                            <div className="absolute inset-0 bg-gradient-to-br from-primary-container/5 to-transparent pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
+                                <div>
+                                    <label className="block font-label-md text-label-md text-on-surface" htmlFor="registration_number">Registration Number</label>
+                                    <div className="mt-2 relative rounded-md shadow-sm">
+                                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                            <span className="material-symbols-outlined text-outline text-lg">badge</span>
+                                        </div>
+                                        <input className="block w-full rounded-md border-0 py-1.5 pl-10 text-on-surface shadow-sm ring-1 ring-inset ring-outline-variant placeholder:text-outline focus:ring-1 focus:ring-inset focus:ring-primary focus:border-primary focus:shadow-[0_0_0_2px_rgba(0,51,102,0.1)] sm:font-label-md sm:text-label-md bg-surface-container-lowest transition-all duration-200" id="registration_number" placeholder="e.g., ECE/B/01-00000/2020" required type="text" defaultValue="ECE/B/01-001/2020"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block font-label-md text-label-md text-on-surface" htmlFor="password">Password</label>
+                                    <div className="mt-2 relative rounded-md shadow-sm">
+                                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                            <span className="material-symbols-outlined text-outline text-lg">lock</span>
+                                        </div>
+                                        <input className="block w-full rounded-md border-0 py-1.5 pl-10 pr-10 text-on-surface shadow-sm ring-1 ring-inset ring-outline-variant placeholder:text-outline focus:ring-1 focus:ring-inset focus:ring-primary focus:border-primary focus:shadow-[0_0_0_2px_rgba(0,51,102,0.1)] sm:font-body-sm sm:text-body-sm bg-surface-container-lowest transition-all duration-200" id="password" placeholder="••••••••" required type={showPassword ? "text" : "password"} defaultValue="password"/>
+                                        <button className="absolute inset-y-0 right-0 flex items-center pr-3 text-outline hover:text-primary transition-colors focus:outline-none" onClick={() => setShowPassword(!showPassword)} type="button">
+                                            <span className="material-symbols-outlined text-lg">{showPassword ? 'visibility_off' : 'visibility'}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center">
+                                        <input className="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary bg-surface-container-lowest cursor-pointer" id="remember-me" type="checkbox"/>
+                                        <label className="ml-2 block font-body-sm text-body-sm text-on-surface-variant cursor-pointer" htmlFor="remember-me">Remember me</label>
+                                    </div>
+                                    <div className="text-sm">
+                                        <a className="font-label-md text-label-md text-primary hover:text-on-primary-fixed-variant transition-colors font-semibold" href="#">Forgot password?</a>
+                                    </div>
+                                </div>
+                                <div>
+                                    <button className="flex w-full justify-center rounded-lg bg-primary px-3 py-2.5 font-label-md text-label-md font-semibold text-on-primary shadow-sm hover:bg-on-primary-fixed-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-200" type="submit">Sign in</button>
+                                </div>
+                            </form>
+                            <div className="mt-6">
+                                <div className="relative">
+                                    <div aria-hidden="true" className="absolute inset-0 flex items-center">
+                                        <div className="w-full border-t border-surface-variant"></div>
+                                    </div>
+                                    <div className="relative flex justify-center font-body-sm text-body-sm">
+                                        <span className="bg-surface-container-lowest px-2 text-on-surface-variant">New to ExamCare?</span>
+                                    </div>
+                                </div>
+                                <div className="mt-6">
+                                    <button onClick={() => navigate('/create-account')} className="flex w-full items-center justify-center gap-2 rounded-lg bg-transparent px-3 py-2 font-label-md text-label-md font-semibold text-primary shadow-sm ring-1 ring-inset ring-primary hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-200" type="button">
+                                        <span className="material-symbols-outlined text-sm">person_add</span>
+                                        Create Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-8 text-center font-body-sm text-body-sm text-on-surface-variant/70">
+                            <p>© 2024 ECE Department. All rights reserved.</p>
+                            <div className="mt-2 flex justify-center gap-4">
+                                <a className="hover:text-primary transition-colors" href="#">Help</a>
+                                <a className="hover:text-primary transition-colors" href="#">Privacy</a>
+                                <a className="hover:text-primary transition-colors" href="#">Terms</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const DashboardScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background text-on-background min-h-screen flex flex-col md:flex-row antialiased">
+                    <header className="md:hidden w-full top-0 sticky border-b border-surface-variant bg-surface flex items-center justify-between px-margin-mobile h-16 z-40">
+                        <div className="flex items-center gap-2 cursor-pointer active:opacity-80">
+                            <span className="material-symbols-outlined text-primary font-headline-md text-headline-md">school</span>
+                            <span className="font-headline-md text-headline-md text-primary">ECE ExamCare</span>
+                        </div>
+                        <button className="text-on-surface-variant hover:bg-surface-container-low transition-colors p-2 rounded-full active:opacity-80">
+                            <span className="material-symbols-outlined">notifications</span>
+                        </button>
+                    </header>
+                    <Sidebar activeTab="dashboard" />
+                    <main className="flex-1 md:ml-80 pb-24 md:pb-8 pt-6 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full">
+                        <div className="mb-8 md:mb-12">
+                            <h1 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-2">Welcome, Alex Mercer</h1>
+                            <div className="flex items-center gap-2">
+                                <span className="material-symbols-outlined text-outline text-[18px]">badge</span>
+                                <span className="font-label-md text-label-md text-on-surface-variant bg-surface-container-low px-2 py-1 rounded">ECE/B/01-001/2020</span>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+                            <section className="col-span-1 md:col-span-12">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="font-headline-md text-[20px] text-on-surface">Recent Missing Mark Reports</h2>
+                                    <button className="hidden md:flex items-center gap-2 text-primary hover:bg-primary-fixed-dim hover:text-primary-fixed px-3 py-1.5 rounded transition-colors text-sm font-medium">
+                                        View All
+                                        <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                                    </button>
+                                </div>
+                                <div className="flex flex-col gap-4">
+                                    {/* Report Cards */}
+                                    <div className="bg-surface-container-lowest border border-surface-variant p-4 md:p-6 rounded-lg hover:shadow-[0px_4px_12px_rgba(0,51,102,0.05)] transition-shadow duration-200 group">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                            <div className="flex items-start gap-4">
+                                                <div className="bg-error-container text-on-error-container p-3 rounded-lg mt-1 sm:mt-0 flex-shrink-0">
+                                                    <span className="material-symbols-outlined">assignment_late</span>
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-body-lg text-body-lg text-on-surface font-semibold mb-1 group-hover:text-primary transition-colors">Circuit Theory II</h3>
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-on-surface-variant">
+                                                        <span className="font-label-md text-label-md bg-surface-container px-2 py-0.5 rounded text-[11px]">EEE-312</span>
+                                                        <div className="flex items-center gap-1 font-body-sm text-body-sm">
+                                                            <span className="material-symbols-outlined text-[16px]">calendar_today</span> Oct 24, 2023
+                                                        </div>
+                                                        <div className="flex items-center gap-1 font-body-sm text-body-sm">
+                                                            <span className="material-symbols-outlined text-[16px]">person_outline</span> Prof. A. Smith
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto border-t sm:border-t-0 border-surface-variant pt-3 sm:pt-0 mt-2 sm:mt-0">
+                                                <span className="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-md text-[12px] flex items-center gap-1">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-outline"></span> Pending Review
+                                                </span>
+                                                <button className="text-primary p-2 hover:bg-surface-container-low rounded-full transition-colors">
+                                                    <span className="material-symbols-outlined">more_vert</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="bg-surface-container-lowest border border-surface-variant p-4 md:p-6 rounded-lg hover:shadow-[0px_4px_12px_rgba(0,51,102,0.05)] transition-shadow duration-200 group">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                            <div className="flex items-start gap-4">
+                                                <div className="bg-tertiary-fixed text-tertiary p-3 rounded-lg mt-1 sm:mt-0 flex-shrink-0">
+                                                    <span className="material-symbols-outlined">check_circle</span>
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-body-lg text-body-lg text-on-surface font-semibold mb-1 group-hover:text-primary transition-colors">Electromagnetic Fields</h3>
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-on-surface-variant">
+                                                        <span className="font-label-md text-label-md bg-surface-container px-2 py-0.5 rounded text-[11px]">EEE-305</span>
+                                                        <div className="flex items-center gap-1 font-body-sm text-body-sm">
+                                                            <span className="material-symbols-outlined text-[16px]">calendar_today</span> Sep 15, 2023
+                                                        </div>
+                                                        <div className="flex items-center gap-1 font-body-sm text-body-sm">
+                                                            <span className="material-symbols-outlined text-[16px]">person_outline</span> Dr. B. Johnson
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto border-t sm:border-t-0 border-surface-variant pt-3 sm:pt-0 mt-2 sm:mt-0">
+                                                <span className="px-3 py-1 bg-tertiary-fixed-dim text-tertiary-container rounded-full font-label-md text-[12px] flex items-center gap-1">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Resolved
+                                                </span>
+                                                <button className="text-primary p-2 hover:bg-surface-container-low rounded-full transition-colors">
+                                                    <span className="material-symbols-outlined">more_vert</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="text-center py-4">
+                                        <span className="font-body-sm text-body-sm text-on-surface-variant">End of recent reports</span>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </main>
+                    <button onClick={() => navigate('/report-missing')} className="fixed bottom-24 md:bottom-8 right-4 md:right-8 w-14 h-14 bg-primary text-secondary-fixed rounded-xl shadow-lg flex items-center justify-center hover:bg-on-primary-fixed-variant hover:-translate-y-1 transition-all duration-200 z-50">
+                        <span className="material-symbols-outlined text-2xl">add</span>
+                    </button>
+                    <BottomNav activeTab="dashboard" />
+                </div>
+            );
+        };
+
+        const ReportMissingScreen = () => {
+            const navigate = useNavigate();
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                alert('Report submitted successfully!');
+                navigate('/dashboard');
+            };
+
+            return (
+                <div className="antialiased min-h-screen flex flex-col items-center bg-background">
+                    <header className="w-full top-0 sticky bg-surface border-b border-surface-variant flex items-center justify-between px-margin-mobile h-16 z-50">
+                        <div className="flex items-center gap-4">
+                            <button onClick={() => navigate(-1)} className="text-on-surface-variant hover:bg-surface-container-low transition-colors p-2 rounded-full cursor-pointer active:opacity-80 flex items-center justify-center">
+                                <span className="material-symbols-outlined">arrow_back</span>
+                            </button>
+                            <h1 className="font-headline-md text-headline-md text-primary">Report Missing Mark</h1>
+                        </div>
+                        <span className="material-symbols-outlined text-primary">school</span>
+                    </header>
+                    <main className="w-full max-w-3xl flex-1 px-margin-mobile md:px-margin-desktop py-8 md:py-12 pb-24 md:pb-32">
+                        <div className="bg-surface-container-lowest border border-surface-variant rounded-xl shadow-[0_4px_12px_rgba(0,51,102,0.05)] p-6 md:p-8">
+                            <p className="font-body-md text-body-md text-on-surface-variant mb-8">
+                                Please provide detailed information regarding the missing academic record. This form will be securely routed to the relevant faculty for review.
+                            </p>
+                            <form onSubmit={handleSubmit} className="space-y-8">
+                                <section className="space-y-4">
+                                    <h2 className="font-headline-md text-headline-md text-primary border-b border-surface-variant pb-2">1. Student Details</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                                        <div className="flex flex-col gap-2">
+                                            <label className="font-label-md text-label-md text-on-surface">Full Name</label>
+                                            <input className="bg-surface-container-low border border-outline-variant rounded px-3 py-2 font-body-md text-body-md text-on-surface cursor-not-allowed" readOnly value="Alex Mercer"/>
+                                        </div>
+                                        <div className="flex flex-col gap-2">
+                                            <label className="font-label-md text-label-md text-on-surface">Registration Number</label>
+                                            <input className="bg-surface-container-low border border-outline-variant rounded px-3 py-2 font-label-md text-label-md text-on-surface cursor-not-allowed" readOnly value="ECE/B/01-001/2020"/>
+                                        </div>
+                                    </div>
+                                </section>
+                                <section className="space-y-4">
+                                    <h2 className="font-headline-md text-headline-md text-primary border-b border-surface-variant pb-2 mt-4">2. Academic Context</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                                        <div className="flex flex-col gap-2 md:col-span-2">
+                                            <label className="font-label-md text-label-md text-on-surface" htmlFor="unit">Select Unit</label>
+                                            <div className="relative">
+                                                <select className="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors" id="unit">
+                                                    <option disabled selected value="">Search or select a unit code...</option>
+                                                    <option value="eee-311">EEE-311: Electromagnetic Fields</option>
+                                                    <option value="ece-302">ECE-302: Digital Signal Processing</option>
+                                                    <option value="cpe-401">CPE-401: Embedded Systems</option>
+                                                </select>
+                                                <span className="material-symbols-outlined absolute right-3 top-2.5 text-on-surface-variant pointer-events-none">expand_more</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col gap-2">
+                                            <label className="font-label-md text-label-md text-on-surface">Exam Date</label>
+                                            <input className="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/10" type="date"/>
+                                        </div>
+                                        <div className="flex flex-col gap-2">
+                                            <label className="font-label-md text-label-md text-on-surface">Lecturer</label>
+                                            <div className="relative">
+                                                <select className="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-primary/10">
+                                                    <option disabled selected value="">Select presiding lecturer</option>
+                                                    <option value="dr-smith">Dr. Alan Smith</option>
+                                                    <option value="prof-chen">Prof. Wei Chen</option>
+                                                    <option value="dr-nguyen">Dr. Sarah Nguyen</option>
+                                                </select>
+                                                <span className="material-symbols-outlined absolute right-3 top-2.5 text-on-surface-variant pointer-events-none">expand_more</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <section className="space-y-4">
+                                    <h2 className="font-headline-md text-headline-md text-primary border-b border-surface-variant pb-2 mt-4">3. Incident Details</h2>
+                                    <div className="flex flex-col gap-2">
+                                        <label className="font-label-md text-label-md text-on-surface">Issue Description</label>
+                                        <textarea className="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/10 resize-y" placeholder="Please provide specific details..." rows="5"></textarea>
+                                        <p className="font-body-sm text-body-sm text-on-surface-variant text-right">Max 500 words.</p>
+                                    </div>
+                                </section>
+                                <div className="pt-6 border-t border-surface-variant flex justify-end gap-4">
+                                    <button onClick={() => navigate(-1)} className="px-6 py-2 rounded bg-transparent border border-primary text-primary font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">Cancel</button>
+                                    <button className="px-6 py-2 rounded bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:opacity-90 active:scale-95 transition-all" type="submit">Submit Report</button>
+                                </div>
+                            </form>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const SettingsScreen = () => {
+            const navigate = useNavigate();
+            const [emailNotif, setEmailNotif] = useState(true);
+            const [pushNotif, setPushNotif] = useState(false);
+
+            return (
+                <div className="bg-surface text-on-surface font-body-md antialiased min-h-screen">
+                    <header className="flex items-center justify-between px-margin-mobile h-16 w-full bg-surface border-b border-surface-variant sticky top-0 z-50">
+                        <button onClick={() => navigate('/dashboard')} className="text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80 p-2 rounded-full flex items-center justify-center">
+                            <span className="material-symbols-outlined">arrow_back</span>
+                        </button>
+                        <h1 className="font-headline-md text-headline-md text-primary font-bold">Account Settings</h1>
+                        <div className="w-10"></div>
+                    </header>
+                    <Sidebar activeTab="settings" />
+                    <main className="md:ml-80 px-margin-mobile py-base pb-32 max-w-3xl mx-auto">
+                        <section className="flex flex-col items-center bg-white border border-surface-variant rounded-xl p-gutter mt-base shadow-sm">
+                            <div className="relative mb-4">
+                                <img className="w-24 h-24 rounded-full object-cover border-2 border-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv8kaKZ9_806PLGBbFt7J5KzuzPMG8qtRAjZQ0PVx6RcVFIPNdCovcqGB-X1iXrbvFk6kXtYfwoKSDWRMI7OfLrZbnThrcGgq7uBxYsE7J1FL1qjUB6ollEOC_66sgkIXlcW0KNYMBPrpOQMr6tIogKF9tzDUo7IXmJqXCgcOnqQXmiqTa_94xn-6mqQucxuWYOZ1y4iT8c48lOD77jf_bI6-PHC-3hWGbQ6fxIh7fZ_i-jfhCwDnq" alt="Alex Mercer"/>
+                                <button className="absolute bottom-0 right-0 bg-primary-container text-on-primary-container rounded-full p-1 border-2 border-white flex items-center justify-center">
+                                    <span className="material-symbols-outlined text-[16px]">edit</span>
+                                </button>
+                            </div>
+                            <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-1">Alex Mercer</h2>
+                            <p className="font-label-md text-label-md text-on-surface-variant bg-surface-container px-3 py-1 rounded-full border border-surface-variant">ECE/B/01-001/2020</p>
+                        </section>
+
+                        <section className="mt-gutter">
+                            <h3 className="font-body-sm text-body-sm text-outline uppercase tracking-wider mb-base px-2">Notifications</h3>
+                            <div className="bg-white border border-surface-variant rounded-xl divide-y divide-surface-variant">
+                                <div className="flex items-center justify-between p-4">
+                                    <div className="flex items-center gap-3">
+                                        <span className="material-symbols-outlined text-outline">mail</span>
+                                        <div>
+                                            <p className="font-body-md text-body-md text-on-surface">Email Notifications</p>
+                                            <p className="font-body-sm text-body-sm text-on-surface-variant">Report status updates</p>
+                                        </div>
+                                    </div>
+                                    <div className="relative inline-block w-12 align-middle select-none">
+                                        <input type="checkbox" checked={emailNotif} onChange={() => setEmailNotif(!emailNotif)} className={`toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-surface-variant appearance-none cursor-pointer transition-transform duration-200 ease-in-out z-10 ${emailNotif ? 'translate-x-6' : 'translate-x-0'}`}/>
+                                        <label className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer ${emailNotif ? 'bg-primary-container' : 'bg-surface-variant'}`}></label>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between p-4">
+                                    <div className="flex items-center gap-3">
+                                        <span className="material-symbols-outlined text-outline">notifications</span>
+                                        <div>
+                                            <p className="font-body-md text-body-md text-on-surface">Push Notifications</p>
+                                            <p className="font-body-sm text-body-sm text-on-surface-variant">Instant alerts</p>
+                                        </div>
+                                    </div>
+                                    <div className="relative inline-block w-12 align-middle select-none">
+                                        <input type="checkbox" checked={pushNotif} onChange={() => setPushNotif(!pushNotif)} className={`toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-surface-variant appearance-none cursor-pointer transition-transform duration-200 ease-in-out z-10 ${pushNotif ? 'translate-x-6' : 'translate-x-0'}`}/>
+                                        <label className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer ${pushNotif ? 'bg-primary-container' : 'bg-surface-variant'}`}></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="mt-gutter">
+                            <h3 className="font-body-sm text-body-sm text-outline uppercase tracking-wider mb-base px-2">Security</h3>
+                            <div className="bg-white border border-surface-variant rounded-xl divide-y divide-surface-variant">
+                                <button className="w-full flex items-center justify-between p-4 hover:bg-surface-container-low transition-colors text-left">
+                                    <div className="flex items-center gap-3">
+                                        <span className="material-symbols-outlined text-outline">lock</span>
+                                        <p className="font-body-md text-body-md text-on-surface">Change Password</p>
+                                    </div>
+                                    <span className="material-symbols-outlined text-outline">chevron_right</span>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section className="mt-gutter pt-base">
+                            <button onClick={() => navigate('/')} className="w-full bg-error-container text-on-error-container font-headline-md text-headline-md border border-error bg-opacity-20 rounded-lg py-3 flex items-center justify-center gap-2 active:bg-error active:text-white transition-colors">
+                                <span className="material-symbols-outlined">logout</span> Log Out
+                            </button>
+                        </section>
+                    </main>
+                    <BottomNav activeTab="settings" />
+                </div>
+            );
+        };
+
+        const CreateAccountScreen = () => {
+            const navigate = useNavigate();
+            const [step, setStep] = useState(1);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (step < 2) {
+                    setStep(2);
+                } else {
+                    alert('Account verification email sent!');
+                    navigate('/');
+                }
+            };
+
+            return (
+                <div className="flex min-h-full flex-col justify-center px-margin-mobile py-12 lg:px-margin-desktop bg-surface">
+                    <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+                        <button onClick={() => navigate('/')} className="mb-4 inline-flex items-center text-primary hover:underline font-label-md text-label-md">
+                            <span className="material-symbols-outlined text-sm mr-1">arrow_back</span> Back to Login
+                        </button>
+                        <h2 className="text-center font-headline-lg text-headline-lg text-primary tracking-tight">Join ECE ExamCare</h2>
+                        <p className="mt-2 text-center font-body-sm text-body-sm text-on-surface-variant">Secure access to your academic records</p>
+                    </div>
+
+                    <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+                        <div className="bg-surface-container-lowest py-8 px-6 shadow-md rounded-xl border border-outline-variant/30 sm:px-10">
+                            <div className="flex items-center justify-between mb-8">
+                                <div className={`flex flex-col items-center gap-1 ${step >= 1 ? 'text-primary' : 'text-outline'}`}>
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${step >= 1 ? 'border-primary bg-primary text-on-primary' : 'border-outline'}`}>1</div>
+                                    <span className="text-[10px] font-bold uppercase">Identity</span>
+                                </div>
+                                <div className={`h-px flex-1 mx-2 ${step >= 2 ? 'bg-primary' : 'bg-outline-variant'}`}></div>
+                                <div className={`flex flex-col items-center gap-1 ${step >= 2 ? 'text-primary' : 'text-outline'}`}>
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${step >= 2 ? 'border-primary bg-primary text-on-primary' : 'border-outline'}`}>2</div>
+                                    <span className="text-[10px] font-bold uppercase">Security</span>
+                                </div>
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                {step === 1 ? (
+                                    <>
+                                        <div>
+                                            <label className="block font-label-md text-label-md text-on-surface">Registration Number</label>
+                                            <input className="mt-2 block w-full rounded-md border-0 py-2 px-3 text-on-surface shadow-sm ring-1 ring-inset ring-outline-variant focus:ring-2 focus:ring-primary sm:text-body-sm bg-surface-container-lowest" placeholder="ECE/B/XX-XXXXX/XXXX" required type="text" />
+                                        </div>
+                                        <div>
+                                            <label className="block font-label-md text-label-md text-on-surface">Official University Email</label>
+                                            <input className="mt-2 block w-full rounded-md border-0 py-2 px-3 text-on-surface shadow-sm ring-1 ring-inset ring-outline-variant focus:ring-2 focus:ring-primary sm:text-body-sm bg-surface-container-lowest" placeholder="student@university.ac.ke" required type="email" />
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div>
+                                            <label className="block font-label-md text-label-md text-on-surface">Create Password</label>
+                                            <input className="mt-2 block w-full rounded-md border-0 py-2 px-3 text-on-surface shadow-sm ring-1 ring-inset ring-outline-variant focus:ring-2 focus:ring-primary sm:text-body-sm bg-surface-container-lowest" placeholder="••••••••" required type="password" />
+                                        </div>
+                                        <div>
+                                            <label className="block font-label-md text-label-md text-on-surface">Confirm Password</label>
+                                            <input className="mt-2 block w-full rounded-md border-0 py-2 px-3 text-on-surface shadow-sm ring-1 ring-inset ring-outline-variant focus:ring-2 focus:ring-primary sm:text-body-sm bg-surface-container-lowest" placeholder="••••••••" required type="password" />
+                                        </div>
+                                        <div className="p-3 bg-surface-container-low rounded-lg">
+                                            <p className="text-[12px] text-on-surface-variant leading-tight italic">
+                                                By creating an account, you agree to the Department of ECE Data Privacy Policy regarding academic records.
+                                            </p>
+                                        </div>
+                                    </>
+                                )}
+
+                                <button className="flex w-full justify-center rounded-lg bg-primary px-3 py-3 font-label-md text-label-md font-semibold text-on-primary shadow-sm hover:opacity-90 transition-all" type="submit">
+                                    {step === 1 ? 'Verify Identity' : 'Create My Account'}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ReportsListScreen = () => {
+             // Mock view for "Reports" tab
+             return (
+                <div className="bg-background text-on-background min-h-screen flex flex-col md:flex-row antialiased">
+                    <header className="md:hidden w-full top-0 sticky border-b border-surface-variant bg-surface flex items-center justify-between px-margin-mobile h-16 z-40">
+                        <div className="flex items-center gap-2">
+                            <span className="material-symbols-outlined text-primary font-headline-md text-headline-md">assignment_late</span>
+                            <span className="font-headline-md text-headline-md text-primary">All Reports</span>
+                        </div>
+                    </header>
+                    <Sidebar activeTab="reports" />
+                    <main className="flex-1 md:ml-80 pb-24 md:pb-8 pt-6 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full">
+                        <h1 className="font-headline-lg text-primary mb-8">Dispute History</h1>
+                        <div className="space-y-4">
+                            <div className="p-8 text-center bg-white border border-dashed border-outline-variant rounded-xl text-on-surface-variant">
+                                <span className="material-symbols-outlined text-4xl mb-2">folder_open</span>
+                                <p>Viewing historical dispute records</p>
+                            </div>
+                        </div>
+                    </main>
+                    <BottomNav activeTab="reports" />
+                </div>
+             );
+        };
+
+        // --- App Component ---
+
+        const App = () => {
+            return (
+                <MemoryRouter initialEntries={['/']}>
+                    <Routes>
+                        <Route path="/" element={<LoginScreen />} />
+                        <Route path="/create-account" element={<CreateAccountScreen />} />
+                        <Route path="/dashboard" element={<DashboardScreen />} />
+                        <Route path="/report-missing" element={<ReportMissingScreen />} />
+                        <Route path="/settings" element={<SettingsScreen />} />
+                        <Route path="/reports" element={<ReportsListScreen />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+
+    </script>
+</body>
+</html>

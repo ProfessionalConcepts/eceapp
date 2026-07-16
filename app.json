@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "ECE ExamCare",
+    "slug": "ece-examcare-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "examcare",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.examcare.ece"
+    },
+    "android": {
+      "package": "com.examcare.ece"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "93f6b423-658a-485f-81b6-8fd199d9db62"
+      }
+    }
+  }
+}
