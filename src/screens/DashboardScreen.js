@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -6,27 +6,66 @@ import { Ionicons } from "@expo/vector-icons";
 import BottomTabs from "../components/BottomTabs";
 import ReportCard from "../components/ReportCard";
 import ScreenHeader from "../components/ScreenHeader";
-import { reports, student } from "../data/mockData";
+import { fetchReportsForUser } from "../lib/api";
+import { useAuth } from "../context/AuthContext";
 import { colors, radius, shadow, spacing } from "../styles/theme";
 
 export default function DashboardScreen({ navigation }) {
+  const { user } = useAuth();
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadReports() {
+      if (!user) {
+        setReports([]);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const loaded = await fetchReportsForUser(user);
+        if (isMounted) {
+          setReports(loaded);
+        }
+      } catch (error) {
+        console.warn("Unable to load reports", error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadReports();
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
+
+  const recentReports = reports.slice(0, 3);
+  const openReports = reports.filter((item) => item.status !== "Resolved").length;
+  const resolvedReports = reports.filter((item) => item.status === "Resolved").length;
+
   return (
     <SafeAreaView edges={["top"]} style={styles.safeArea}>
       <ScreenHeader title="ECE ExamCare" rightIcon="notifications-outline" />
       <View style={styles.root}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.welcome}>
-            <Text style={styles.title}>Welcome, {student.name}</Text>
+            <Text style={styles.title}>Welcome, {user?.name ?? "Student"}</Text>
             <View style={styles.registrationBadge}>
               <Ionicons name="id-card-outline" size={16} color={colors.outline} />
-              <Text style={styles.registrationText}>{student.registrationNumber}</Text>
+              <Text style={styles.registrationText}>{user?.registration_number ?? "Unknown"}</Text>
             </View>
           </View>
 
           <View style={styles.summaryRow}>
-            <SummaryCard label="Open" value="1" tone="warning" />
-            <SummaryCard label="Resolved" value="1" tone="success" />
-            <SummaryCard label="Units" value="6" tone="primary" />
+            <SummaryCard label="Open" value={String(openReports)} tone="warning" />
+            <SummaryCard label="Resolved" value={String(resolvedReports)} tone="success" />
+            <SummaryCard label="Reports" value={String(reports.length)} tone="primary" />
           </View>
 
           <View style={styles.sectionHeader}>
@@ -38,10 +77,13 @@ export default function DashboardScreen({ navigation }) {
           </View>
 
           <View style={styles.reportList}>
-            {reports.map((report) => (
-              <ReportCard key={report.id} report={report} />
-            ))}
-            <Text style={styles.endText}>End of recent reports</Text>
+            {loading ? (
+              <Text style={styles.endText}>Loading reports...</Text>
+            ) : recentReports.length > 0 ? (
+              recentReports.map((report) => <ReportCard key={report.id} report={report} />)
+            ) : (
+              <Text style={styles.endText}>No reports found yet.</Text>
+            )}
           </View>
         </ScrollView>
 

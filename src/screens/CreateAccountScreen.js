@@ -14,32 +14,51 @@ import { Ionicons } from "@expo/vector-icons";
 
 import AppButton from "../components/AppButton";
 import FormInput from "../components/FormInput";
+import { useAuth } from "../context/AuthContext";
 import { colors, radius, shadow, spacing } from "../styles/theme";
 
 export default function CreateAccountScreen({ navigation }) {
-  const [step, setStep] = useState(1);
+  const { register } = useAuth();
   const [form, setForm] = useState({
+    name: "",
     registrationNumber: "",
-    email: "",
     password: "",
     confirmPassword: ""
   });
+  const [loading, setLoading] = useState(false);
 
   const updateField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
-  const handleSubmit = () => {
-    if (step === 1) {
-      setStep(2);
+  const handleSubmit = async () => {
+    if (!form.name || !form.registrationNumber || !form.password || !form.confirmPassword) {
+      Alert.alert("Incomplete details", "Please fill in all fields before continuing.");
       return;
     }
 
-    Alert.alert(
-      "Account created",
-      "A verification email has been sent to your university address.",
-      [{ text: "Back to sign in", onPress: () => navigation.replace("Login") }]
-    );
+    if (form.password !== form.confirmPassword) {
+      Alert.alert("Password mismatch", "The passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await register({
+        name: form.name,
+        registrationNumber: form.registrationNumber,
+        password: form.password
+      });
+      Alert.alert(
+        "Account created",
+        "Your account was created successfully. Please sign in.",
+        [{ text: "Back to sign in", onPress: () => navigation.replace("Login") }]
+      );
+    } catch (error) {
+      Alert.alert("Registration failed", error.message || "Unable to create your account.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -60,63 +79,48 @@ export default function CreateAccountScreen({ navigation }) {
           </View>
 
           <View style={styles.card}>
-            <View style={styles.steps}>
-              <StepIndicator active={step >= 1} label="Identity" number="1" />
-              <View style={[styles.stepLine, step >= 2 && styles.stepLineActive]} />
-              <StepIndicator active={step >= 2} label="Security" number="2" />
+            <View style={styles.formArea}>
+              <FormInput
+                autoCapitalize="words"
+                icon="person-outline"
+                label="Full Name"
+                onChangeText={(value) => updateField("name", value)}
+                placeholder="Enter your name"
+                value={form.name}
+              />
+              <FormInput
+                autoCapitalize="characters"
+                icon="id-card-outline"
+                label="Registration Number"
+                onChangeText={(value) => updateField("registrationNumber", value)}
+                placeholder="ECE/B/XX-XXXXX/XXXX"
+                value={form.registrationNumber}
+              />
+              <FormInput
+                icon="lock-closed-outline"
+                label="Create Password"
+                onChangeText={(value) => updateField("password", value)}
+                placeholder="Password"
+                secureTextEntry
+                value={form.password}
+              />
+              <FormInput
+                icon="shield-checkmark-outline"
+                label="Confirm Password"
+                onChangeText={(value) => updateField("confirmPassword", value)}
+                placeholder="Confirm password"
+                secureTextEntry
+                value={form.confirmPassword}
+              />
+              <View style={styles.notice}>
+                <Text style={styles.noticeText}>
+                  By creating an account, you agree to the Department of ECE Data Privacy
+                  Policy regarding academic records.
+                </Text>
+              </View>
             </View>
 
-            {step === 1 ? (
-              <View style={styles.formArea}>
-                <FormInput
-                  autoCapitalize="characters"
-                  icon="id-card-outline"
-                  label="Registration Number"
-                  onChangeText={(value) => updateField("registrationNumber", value)}
-                  placeholder="ECE/B/XX-XXXXX/XXXX"
-                  value={form.registrationNumber}
-                />
-                <FormInput
-                  autoCapitalize="none"
-                  icon="mail-outline"
-                  keyboardType="email-address"
-                  label="Official University Email"
-                  onChangeText={(value) => updateField("email", value)}
-                  placeholder="student@university.ac.ke"
-                  value={form.email}
-                />
-              </View>
-            ) : (
-              <View style={styles.formArea}>
-                <FormInput
-                  icon="lock-closed-outline"
-                  label="Create Password"
-                  onChangeText={(value) => updateField("password", value)}
-                  placeholder="Password"
-                  secureTextEntry
-                  value={form.password}
-                />
-                <FormInput
-                  icon="shield-checkmark-outline"
-                  label="Confirm Password"
-                  onChangeText={(value) => updateField("confirmPassword", value)}
-                  placeholder="Confirm password"
-                  secureTextEntry
-                  value={form.confirmPassword}
-                />
-                <View style={styles.notice}>
-                  <Text style={styles.noticeText}>
-                    By creating an account, you agree to the Department of ECE Data Privacy
-                    Policy regarding academic records.
-                  </Text>
-                </View>
-              </View>
-            )}
-
-            <AppButton
-              title={step === 1 ? "Verify Identity" : "Create My Account"}
-              onPress={handleSubmit}
-            />
+            <AppButton title="Create My Account" loading={loading} onPress={handleSubmit} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

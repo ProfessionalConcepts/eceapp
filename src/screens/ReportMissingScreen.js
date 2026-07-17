@@ -15,19 +15,52 @@ import { Ionicons } from "@expo/vector-icons";
 import AppButton from "../components/AppButton";
 import FormInput from "../components/FormInput";
 import ScreenHeader from "../components/ScreenHeader";
-import { lecturers, student, units } from "../data/mockData";
+import { lecturers, units } from "../data/mockData";
+import { submitReport as submitReportApi } from "../lib/api";
+import { useAuth } from "../context/AuthContext";
 import { colors, radius, shadow, spacing } from "../styles/theme";
 
 export default function ReportMissingScreen({ navigation }) {
+  const { user } = useAuth();
   const [selectedUnit, setSelectedUnit] = useState(units[0]);
   const [selectedLecturer, setSelectedLecturer] = useState(lecturers[0]);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [academicReason, setAcademicReason] = useState("");
   const [examDate, setExamDate] = useState("");
   const [description, setDescription] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const submitReport = () => {
-    Alert.alert("Report submitted", "Your missing mark report has been routed for review.", [
-      { text: "Done", onPress: () => navigation.replace("Dashboard") }
-    ]);
+  const handleSubmitReport = async () => {
+    if (!user) {
+      Alert.alert("Not signed in", "Please sign in to submit a missing mark report.");
+      return;
+    }
+
+    if (!selectedUnit || !selectedLecturer || !phoneNumber || !academicReason || !description) {
+      Alert.alert("Incomplete form", "Please fill in all required fields before submitting.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await submitReportApi({
+        student_name: user.name,
+        registration_number: user.registration_number,
+        phone_number: phoneNumber,
+        academic_reason: academicReason,
+        unit: selectedUnit,
+        lecturer: selectedLecturer,
+        exam_date: examDate,
+        description
+      });
+      Alert.alert("Report submitted", "Your missing mark report has been routed for review.", [
+        { text: "Done", onPress: () => navigation.replace("Dashboard") }
+      ]);
+    } catch (error) {
+      Alert.alert("Submission failed", error.message || "Unable to submit your report.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -45,12 +78,39 @@ export default function ReportMissingScreen({ navigation }) {
             </Text>
 
             <FormSection title="1. Student Details">
-              <FormInput label="Full Name" readOnly value={student.name} />
-              <FormInput label="Registration Number" readOnly value={student.registrationNumber} />
+              <FormInput label="Full Name" readOnly value={user?.name ?? ""} />
+              <FormInput
+                label="Registration Number"
+                readOnly
+                value={user?.registration_number ?? ""}
+              />
+              <FormInput
+                icon="call-outline"
+                label="Phone Number"
+                keyboardType="phone-pad"
+                onChangeText={setPhoneNumber}
+                placeholder="e.g., +254 700 000 000"
+                value={phoneNumber}
+              />
+              <FormInput
+                icon="reader-outline"
+                label="Academic Reason"
+                onChangeText={setAcademicReason}
+                placeholder="Missing coursework, wrong mark, etc."
+                value={academicReason}
+              />
             </FormSection>
 
             <FormSection title="2. Academic Context">
-              <Text style={styles.label}>Select Unit</Text>
+              <Text style={styles.label}>Unit</Text>
+              <FormInput
+                label="Selected unit"
+                onChangeText={(value) => {
+                  setSelectedUnit(value);
+                }}
+                placeholder="Type a unit or choose below"
+                value={selectedUnit}
+              />
               <View style={styles.optionGroup}>
                 {units.map((unit) => (
                   <OptionPill
@@ -62,15 +122,15 @@ export default function ReportMissingScreen({ navigation }) {
                 ))}
               </View>
 
-              <FormInput
-                icon="calendar-outline"
-                label="Exam Date"
-                onChangeText={setExamDate}
-                placeholder="YYYY-MM-DD"
-                value={examDate}
-              />
-
               <Text style={styles.label}>Lecturer</Text>
+              <FormInput
+                label="Selected lecturer"
+                onChangeText={(value) => {
+                  setSelectedLecturer(value);
+                }}
+                placeholder="Type a lecturer or choose below"
+                value={selectedLecturer}
+              />
               <View style={styles.optionGroup}>
                 {lecturers.map((lecturer) => (
                   <OptionPill
@@ -81,6 +141,14 @@ export default function ReportMissingScreen({ navigation }) {
                   />
                 ))}
               </View>
+
+              <FormInput
+                icon="calendar-outline"
+                label="Exam Date"
+                onChangeText={setExamDate}
+                placeholder="YYYY-MM-DD"
+                value={examDate}
+              />
             </FormSection>
 
             <FormSection title="3. Incident Details">
@@ -104,7 +172,8 @@ export default function ReportMissingScreen({ navigation }) {
               <AppButton
                 style={styles.actionButton}
                 title="Submit Report"
-                onPress={submitReport}
+                loading={loading}
+                onPress={handleSubmitReport}
               />
             </View>
           </View>

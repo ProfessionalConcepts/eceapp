@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -13,12 +14,15 @@ import { Ionicons } from "@expo/vector-icons";
 
 import AppButton from "../components/AppButton";
 import FormInput from "../components/FormInput";
+import { useAuth } from "../context/AuthContext";
 import { colors, radius, shadow, spacing } from "../styles/theme";
 
 export default function LoginScreen({ navigation }) {
+  const { signIn } = useAuth();
   const [rememberMe, setRememberMe] = useState(true);
-  const [registrationNumber, setRegistrationNumber] = useState("ECE/B/01-001/2020");
-  const [password, setPassword] = useState("password");
+  const [registrationNumber, setRegistrationNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -69,7 +73,21 @@ export default function LoginScreen({ navigation }) {
               <Text style={styles.link}>Forgot password?</Text>
             </View>
 
-            <AppButton title="Sign in" onPress={() => navigation.replace("Dashboard")} />
+            <AppButton
+              title="Sign in"
+              loading={loading}
+              onPress={async () => {
+                setLoading(true);
+                try {
+                  const user = await signIn(registrationNumber.trim(), password);
+                  navigation.replace(user.role === "lecturer" ? "Reports" : "Dashboard");
+                } catch (error) {
+                  Alert.alert("Sign in failed", error.message || "Invalid credentials.");
+                } finally {
+                  setLoading(false);
+                }
+              }}
+            />
 
             <View style={styles.dividerRow}>
               <View style={styles.line} />

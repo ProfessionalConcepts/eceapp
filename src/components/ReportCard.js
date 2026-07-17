@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, shadow, spacing } from "../styles/theme";
 
@@ -20,34 +20,40 @@ const toneMap = {
   }
 };
 
-export default function ReportCard({ report }) {
+export default function ReportCard({ report, actionLabel, onAction }) {
   const tone = toneMap[report.tone] || toneMap.warning;
+  const reportTitle = report.unit || report.code || "Untitled report";
+  const reportCode = report.code || report.unit || "";
+  const reportDate = report.date || report.exam_date || "";
 
   return (
     <View style={styles.card}>
-      <View style={[styles.iconBox, { backgroundColor: tone.iconBackground }]}>
+      <View style={[styles.iconBox, { backgroundColor: tone.iconBackground }]}> 
         <Ionicons name={tone.icon} size={24} color={tone.iconColor} />
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <View style={styles.titleColumn}>
-            <Text style={styles.unit}>{report.unit}</Text>
-            <Text style={styles.code}>{report.code}</Text>
+            <Text style={styles.unit}>{reportTitle}</Text>
+            <Text style={styles.code}>{reportCode}</Text>
           </View>
-          <View style={[styles.badge, { backgroundColor: tone.badgeBackground }]}>
+          <View style={[styles.badge, { backgroundColor: tone.badgeBackground }]}> 
             <Text style={[styles.badgeText, { color: tone.badgeColor }]}>{report.status}</Text>
           </View>
         </View>
         <View style={styles.metaRow}>
           <Ionicons name="calendar-outline" size={15} color={colors.outline} />
-          <Text style={styles.meta}>{report.date}</Text>
+          <Text style={styles.meta}>{reportDate}</Text>
         </View>
         <View style={styles.metaRow}>
           <Ionicons name="person-outline" size={15} color={colors.outline} />
           <Text style={styles.meta}>{report.lecturer}</Text>
         </View>
-      </View>
-    </View>
+        {actionLabel ? (
+          <Pressable onPress={onAction} style={styles.actionButton}>
+            <Text style={styles.actionText}>{actionLabel}</Text>
+          </Pressable>
+        ) : null}
   );
 }
 
