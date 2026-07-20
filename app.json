@@ -22,6 +22,9 @@
       "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_fvJc1V7xpr3ogcauTyPB9g_ShyKqt9U",
       "SUPABASE_REST_URL": "https://xjgxshylewwfksblvukk.supabase.co/rest/v1/",
       "SUPABASE_DB_URL": "postgresql://postgres:[5ixJ-!M.4g*TKN4]@db.xjgxshylewwfksblvukk.supabase.co:5432/postgres"
-    }
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }
